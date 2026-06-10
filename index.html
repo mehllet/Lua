@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lua — Durma melhor, acorde cedo</title>
+  <meta name="description" content="Calculadora de ciclos de sono e diário para estudantes do ensino médio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== NAVEGAÇÃO ===== -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="logo" onclick="showSection('home'); return false;">
+        <div class="logo-icon">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </div>
+        <span style="font-family:'Fraunces',serif;font-weight:600">Lua</span>
+      </a>
+      <div class="nav-links">
+        <a href="#" data-section="home" class="active"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:0.25rem"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Início</span></a>
+        <a href="#" data-section="diario"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:0.25rem"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Diário</span></a>
+        <a href="#" data-section="dicas"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:0.25rem"><path d="m12 3-1.9 3.84-4.27.62 3.09 3.01-.73 4.25L12 13.27l3.8 2-1.09-4.25 3.09-3.01-4.27-.62L12 3Z"/></svg><span>Dicas</span></a>
+        <a href="#" data-section="foco"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:0.25rem"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg><span>Foco</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HOME ===== -->
+  <div id="home" class="section active">
+    <div class="container">
+      <div class="hero">
+        <div class="badge">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--primary)"><path d="m12 3-1.9 3.84-4.27.62 3.09 3.01-.73 4.25L12 13.27l3.8 2-1.09-4.25 3.09-3.01-4.27-.62L12 3Z"/></svg>
+          Para estudantes do ensino médio
+        </div>
+        <h1>Durma melhor.<br><span class="gradient-gold">Acorde cedo.</span></h1>
+        <p>Calcule a hora certa de dormir baseada nos seus ciclos de sono e acorde leve — mesmo no dia da prova.</p>
+      </div>
+
+      <!-- Calculadora -->
+      <div class="card" style="padding:1.5rem 1.25rem">
+        <div class="calc-tabs" id="calcTabs">
+          <button><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg> Quando acordar?</button>
+          <button><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> Dormir agora?</button>
+        </div>
+
+        <div id="wakeInputWrap" style="text-align:center">
+          <label style="display:block;font-size:0.875rem;color:var(--muted);margin-bottom:0.75rem">Eu quero acordar às</label>
+          <input type="time" id="wakeTime" value="06:30" class="time-input">
+          <p style="font-size:0.875rem;color:var(--muted);margin-top:1rem">Você deve ir para a cama em um destes horários:</p>
+        </div>
+        <div id="sleepNowWrap" style="display:none;text-align:center">
+          <p id="sleepNow" style="font-size:0.875rem;color:var(--muted);margin-bottom:0.75rem">Se você for dormir agora (23:00), deve acordar em:</p>
+        </div>
+
+        <div class="results-grid" id="resultsGrid"></div>
+
+        <p style="text-align:center;font-size:0.7rem;color:var(--muted);margin-top:1.25rem;display:flex;align-items:center;justify-content:center;gap:0.4rem">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Considera 14 min para você adormecer. Cada ciclo dura 90 min.
+        </p>
+      </div>
+
+      <!-- Feature cards -->
+      <div class="features">
+        <div class="feature" data-section="diario">
+          <div class="feature-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+          <h3 style="font-family:'Fraunces',serif;font-size:1.1rem;margin-bottom:0.25rem">Diário de sono</h3>
+          <p style="font-size:0.875rem;color:var(--muted)">Registre como você dormiu e veja seu padrão da semana.</p>
+        </div>
+        <div class="feature" data-section="dicas">
+          <div class="feature-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 3-1.9 3.84-4.27.62 3.09 3.01-.73 4.25L12 13.27l3.8 2-1.09-4.25 3.09-3.01-4.27-.62L12 3Z"/></svg></div>
+          <h3 style="font-family:'Fraunces',serif;font-size:1.1rem;margin-bottom:0.25rem">Dicas e rotina</h3>
+          <p style="font-size:0.875rem;color:var(--muted)">Hábitos simples para dormir mais cedo sem sofrer.</p>
+        </div>
+        <div class="feature" data-section="foco">
+          <div class="feature-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h3 style="font-family:'Fraunces',serif;font-size:1.1rem;margin-bottom:0.25rem">Foco para dormir</h3>
+          <p style="font-size:0.875rem;color:var(--muted)">Timer e respiração guiada para desacelerar a mente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DIÁRIO ===== -->
+  <div id="diario" class="section">
+    <div class="container">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;gap:1rem;flex-wrap:wrap">
+        <div>
+          <h1 style="font-size:clamp(1.75rem,4vw,2.5rem)">Diário de sono</h1>
+          <p style="font-size:0.875rem;color:var(--muted);margin-top:0.25rem">Acompanhe como você está dormindo nos últimos dias.</p>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="btn btn-ghost" onclick="exportCSV()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar
+          </button>
+          <button class="btn btn-primary" onclick="openModal()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Registrar
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem">
+          <h2 class="card-title" style="margin:0">Últimos 7 dias</h2>
+          <div style="font-size:0.875rem;color:var(--muted)">Média: <span id="avgSleep" style="color:var(--gold);font-weight:600">0.0h</span></div>
+        </div>
+        <div id="chart"></div>
+      </div>
+
+      <div style="margin-top:2rem">
+        <h2 class="card-title">Histórico</h2>
+        <div id="entryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 style="font-family:'Fraunces',serif;font-size:1.25rem;margin-bottom:1.25rem">Como foi sua noite?</h3>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="fDate" value="">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div class="form-group">
+          <label>Dormi às</label>
+          <input type="time" id="fSleep" value="23:00">
+        </div>
+        <div class="form-group">
+          <label>Acordei às</label>
+          <input type="time" id="fWake" value="06:30">
+        </div>
+      </div>
+      <div class="form-group">
+        <label id="qualityLabel">Qualidade: ★★★★☆</label>
+        <input type="range" id="fQuality" min="1" max="5" value="4">
+      </div>
+      <div class="form-group">
+        <label>Notas (opcional)</label>
+        <textarea id="fNotes" placeholder="Tive sonhos estranhos, café à noite..."></textarea>
+      </div>
+      <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.5rem">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="addEntry()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DICAS ===== -->
+  <div id="dicas" class="section">
+    <div class="container">
+      <h1 style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:0.5rem">Dicas e rotina</h1>
+      <p style="color:var(--muted);margin-bottom:2rem">Hábitos simples que fazem grande diferença na qualidade do sono.</p>
+
+      <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:2.5rem">
+        <div class="tip">
+          <div class="tip-num">1</div>
+          <div>
+            <strong style="font-size:0.95rem">Sem celular 30 min antes</strong>
+            <p style="color:var(--muted);font-size:0.8rem;margin-top:0.2rem">A luz azul bloqueia a melatonina. Deixe o celular longe da cama.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <div class="tip-num">2</div>
+          <div>
+            <strong style="font-size:0.95rem">Café apenas até 16h</strong>
+            <p style="color:var(--muted);font-size:0.8rem;margin-top:0.2rem">A cafeína permanece no corpo por ~8 horas.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <div class="tip-num">3</div>
+          <div>
+            <strong style="font-size:0.95rem">Horário fixo</strong>
+            <p style="color:var(--muted);font-size:0.8rem;margin-top:0.2rem">Acordar e dormir no mesmo horário organiza o relógio biológico.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <div class="tip-num">4</div>
+          <div>
+            <strong style="font-size:0.95rem">Ambiente escuro e fresco</strong>
+            <p style="color:var(--muted);font-size:0.8rem;margin-top:0.2rem">Ideal entre 18-20°C. Use cortinas blackout se necessário.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <div class="tip-num">5</div>
+          <div>
+            <strong style="font-size:0.95rem">Evite cochilos longos</strong>
+            <p style="color:var(--muted);font-size:0.8rem;margin-top:0.2rem">Máximo 20 min, e nunca após 16h.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="card-title" style="margin-bottom:1.25rem">Rotina noturna sugerida</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <strong>21:30</strong>
+          <p style="color:var(--muted);font-size:0.85rem">Desligue telas e diminua a luz ambiente.</p>
+        </div>
+        <div class="timeline-item">
+          <strong>21:45</strong>
+          <p style="color:var(--muted);font-size:0.85rem">Banho morno ou leitura leve.</p>
+        </div>
+        <div class="timeline-item">
+          <strong>22:15</strong>
+          <p style="color:var(--muted);font-size:0.85rem">Use o Modo Foco para respiração guiada.</p>
+        </div>
+        <div class="timeline-item">
+          <strong>22:30</strong>
+          <p style="color:var(--muted);font-size:0.85rem">Na cama. Sem celular!</p>
+        </div>
+        <div class="timeline-item">
+          <strong>23:00</strong>
+          <p style="color:var(--muted);font-size:0.85rem">Horário ideal para adormecer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOCO ===== -->
+  <div id="foco" class="section">
+    <div class="container">
+      <h1 style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:0.5rem;text-align:center">Foco para dormir</h1>
+      <p style="color:var(--muted);text-align:center;margin-bottom:2rem">Respiração guiada para desacelerar antes de deitar.</p>
+
+      <div class="card" style="text-align:center;padding:2rem">
+        <div id="timerDisplay" class="timer-display">05:00</div>
+        <div id="timerStatus" style="color:var(--muted);font-size:0.9rem;margin-top:0.25rem">Pronto</div>
+
+        <div class="breathe-circle" id="breatheCircle">
+          <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--primary);opacity:0.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </div>
+
+        <div style="display:flex;gap:0.5rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap">
+          <button class="btn btn-ghost" onclick="startTimer(2)">2 min</button>
+          <button class="btn btn-ghost" onclick="startTimer(5)">5 min</button>
+          <button class="btn btn-ghost" onclick="startTimer(10)">10 min</button>
+          <button class="btn btn-ghost" onclick="startTimer(15)">15 min</button>
+          <button class="btn btn-danger" onclick="stopTimer()">Parar</button>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.2);border-radius:1rem;padding:1.25rem;text-align:left">
+          <h4 style="font-family:'Fraunces',serif;margin-bottom:0.75rem">Técnica 4-7-8</h4>
+          <ol style="padding-left:1.25rem;color:var(--muted);font-size:0.875rem;display:flex;flex-direction:column;gap:0.5rem">
+            <li><strong style="color:var(--text)">Inspire</strong> pelo nariz durante <strong style="color:var(--gold)">4</strong> segundos.</li>
+            <li><strong style="color:var(--text)">Segure</strong> a respiração por <strong style="color:var(--gold)">7</strong> segundos.</li>
+            <li><strong style="color:var(--text)">Expire</strong> pela boca durante <strong style="color:var(--gold)">8</strong> segundos.</li>
+            <li>Repita pelo tempo escolhido.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
